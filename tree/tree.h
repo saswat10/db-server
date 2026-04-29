@@ -18,9 +18,17 @@
 #define NoError 0
 
 #define find_last(x) find_last_linear(x)
-#define reterr(x)                                                              \
-  errno = (x);                                                                 \
+
+#define reterr(x)    \
+  errno = (x);       \
   return nullptr;
+
+#define Print(x)										\
+		zero(buf, 256);									\
+		snprintf((char *)buf, 256, "%s", ((char *)x));					\
+		size = (uint16_t)strlen((char *)buf);			\
+		if (size)										\
+			write(fd, (char *)buf, size);				
 
 typedef uint8_t Tag;
 
@@ -49,3 +57,12 @@ union u_tree {
   Leaf l;
 };
 typedef union u_tree Tree;
+
+uint8_t* indent(uint16_t);
+void print_tree(int, Tree*);
+void zero(uint8_t*, uint16_t);
+Node *create_node(Node *, uint8_t*);
+Leaf *find_last_linear(Node *);
+Leaf *create_leaf(Node *, uint8_t*, uint8_t*, uint16_t); 
+
+int main(void);

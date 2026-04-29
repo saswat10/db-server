@@ -1,7 +1,6 @@
 /* tree.c */
 
 #include "tree.h"
-#include <string.h>
 
 Tree root = {
 	.n = {
@@ -12,6 +11,57 @@ Tree root = {
 		.path = "/"
 	}
 };
+
+void print_tree(int fd, Tree *_root)
+{
+	uint8_t indentation;
+	uint8_t buf[256];
+	uint16_t size;
+	Node *n;
+	Leaf *l, *last;
+
+	indentation = 0;
+	for (n = (Node *)_root; n; n=n->left) {
+		Print(indent(indentation++));	
+		Print(n->path);
+		Print("\n");
+		if (n->right) {
+			last = find_last(n);
+			if(last) {
+				for(l = last; (Node *)l != n; l= (Leaf *)l->left) {
+					Print(indent(indentation));
+					Print(n->path);
+					Print("/");
+					Print(l->key);
+					Print(" -> '");
+					write(fd, (char *)l->value, (int)l->size);
+					Print("'\n");
+				}
+			}
+		}
+	}
+
+	return;
+}
+
+uint8_t* indent(uint16_t n)
+{
+	uint16_t i;
+	static uint8_t buf[256];
+	uint8_t *p;
+
+	if(n < 1)
+		return (uint8_t *)"";
+	
+	assert((n < 120));
+	zero(buf, 256);
+
+	for (i=0, p=buf; i<n; i++, p+=2)
+		memcpy((char *)p,"  ", 2);
+
+	return buf;
+}
+	
 
 void zero(uint8_t *str, uint16_t size)
 {
@@ -50,7 +100,7 @@ Leaf *find_last_linear(Node *parent)
 	assert(parent);
 
 	if(!parent->right) 
-		reterr(NoError);
+		return (Leaf *)0;
 
 	for(l = parent->right; l->right; l = l->right);
 	assert(l);
@@ -98,9 +148,8 @@ Leaf *create_leaf(Node *parent, uint8_t *key, uint8_t *value, uint16_t count)
 
 int main()
 {
-	printf("%p\n", (void *) &root);
 	Node *n, *n2;
-	Leaf *l1, *l2;
+	Leaf *l1, *l2, *l3;
 	uint8_t *key, *value;
 	uint16_t size;
 
@@ -125,10 +174,14 @@ int main()
 	l2 = create_leaf(n2, key, value, size);
 	assert(l2);
 
-	printf("%s\n", l2->value);
-	printf("%p %p\n", n, n2);
-	free(l2);
-	free(l1);
+	key = (uint8_t*)"lucy";
+	value = (uint8_t*)"dkdadaf1223da";
+	size = (uint16_t)strlen((char *)value);
+
+	l3= create_leaf(n2, key, value, size);
+	assert(l3);
+
+	print_tree(1, &root);
 	free(n2);
 	free(n);
 
