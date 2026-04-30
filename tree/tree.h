@@ -11,13 +11,20 @@
 #include <assert.h>
 #include <errno.h>
 
+#include <fcntl.h>
+
+#define ExampleFile		"./wl.txt"
+
 #define TagRoot 1 /* 00 01 */
 #define TagNode 2 /* 00 10 */
 #define TagLeaf 4 /* 01 00 */
 
 #define NoError 0
 
-#define find_last(x) find_last_linear(x)
+#define find_last(x)		find_last_linear(x)
+#define find_leaf(x,y)			find_leaf_linear(x,y)
+#define find_node(x)		find_node_linear(x)
+#define lookup(x, y)		lookup_linear(x, y)
 
 #define reterr(x)    \
   errno = (x);       \
@@ -61,8 +68,14 @@ typedef union u_tree Tree;
 uint8_t* indent(uint16_t);
 void print_tree(int, Tree*);
 void zero(uint8_t*, uint16_t);
+Leaf *find_leaf_linear(uint8_t *, uint8_t *);
+Node *find_node_linear(uint8_t *);
+uint8_t *lookup_linear(uint8_t *, uint8_t *); 
 Node *create_node(Node *, uint8_t*);
 Leaf *find_last_linear(Node *);
 Leaf *create_leaf(Node *, uint8_t*, uint8_t*, uint16_t); 
-
+Tree *example_tree(void);
+uint8_t *example_path(uint8_t); 
+uint32_t example_leaves(void);
+uint8_t *example_duplicate(uint8_t*);
 int main(void);
