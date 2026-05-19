@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/resource.h>
+#include <sys/time.h>
+#include <sys/wait.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -15,6 +18,7 @@
 #include <sys/resource.h>
 
 #define ExampleFile		"./wl.txt"
+#define ExampleFile2  "./wl.searches.txt"
 
 #define TagRoot 1 /* 00 01 */
 #define TagNode 2 /* 00 10 */
@@ -37,7 +41,7 @@
 		size = (uint16_t)strlen((char *)buf);			\
 		if (size)										\
 			write(fd, (char *)buf, size);				
-
+ 
 typedef uint8_t Tag;
 
 struct s_node {
@@ -76,6 +80,7 @@ Node *create_node(Node *, uint8_t*);
 Leaf *find_last_linear(Node *);
 Leaf *create_leaf(Node *, uint8_t*, uint8_t*, uint16_t); 
 Tree *example_tree(void);
+uint32_t example_searches(void);
 uint8_t *example_path(uint8_t); 
 uint32_t example_leaves(void);
 uint8_t *example_duplicate(uint8_t*);

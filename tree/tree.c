@@ -288,14 +288,50 @@ uint32_t example_leaves()
 	return y;
 }
 
+uint32_t example_searches() 
+{
+	FILE *fd;
+	uint8_t buf[64];
+	uint8_t *path, *value;
+	uint16_t size;
+	uint32_t n;
+
+	fd = fopen(ExampleFile2, "r");
+	assert(fd);
+
+	n = 0;
+	zero(buf, 64);
+	while (fgets((char *)buf, 63, fd)) {
+		size = (uint16_t) strlen((char *)buf);
+		assert(size);
+		size--;
+		buf[size] = 0;
+
+		path = example_path(*buf);
+		value = lookup(path, buf);
+		if (value) {
+			printf("%s -> '%s'\n", buf, value);
+			fflush(stdout);
+			n++;
+		}
+		zero(buf, 64);
+	}
+	fclose(fd);
+	return n;
+}
+
 int main() 
 {
 	Tree *example;
 	uint32_t x;
+	struct rusage usage;
+	float duration;
+	uint32_t y;
 
 	example = example_tree();
 	x = example_leaves();
 	(void)x;
+	(void)example;
 	
 	#if 0
 	uint8_t *p = lookup((uint8_t *)"/a", (uint8_t *)"aardwolf");
@@ -307,7 +343,25 @@ int main()
 	#endif
 
 
-	print_tree(1, example);
+	if (fork())
+		wait(0);
+	else {
+		example_searches();
+		exit(0);
+	}
+	// print_tree(1, example);
+
+	y = getrusage(RUSAGE_CHILDREN, &usage);
+	if (y) 
+		perror("getrusage()");
+	else {
+		duration = usage.ru_utime.tv_sec + (float)(usage.ru_utime.tv_usec/1'000'000.00);
+		printf("\nDuration:\t %.2f\n", duration);
+		printf("\nret\t%d\n", y);
+		printf("tv_sec\t%ld\n",usage.ru_utime.tv_sec);
+		printf("tv_usec\t%ld\n",usage.ru_utime.tv_usec);
+	}
+
 
 	return 0;
 }
