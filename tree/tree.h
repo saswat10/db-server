@@ -12,6 +12,7 @@
 #include <errno.h>
 
 #include <fcntl.h>
+#include <sys/resource.h>
 
 #define ExampleFile		"./wl.txt"
 
