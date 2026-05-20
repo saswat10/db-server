@@ -17,6 +17,8 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
+#include "../tree/tree.h"
+
 #pragma GCC diagnostic ignored "-Wstringop-truncation"
 #pragma GCC diagnostic push
 

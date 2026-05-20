@@ -4,6 +4,8 @@
 bool scontinuation;
 bool ccontinuation;
 
+extern Node root;
+
 CmdHandler handlers[] = {
 	{(uint8_t *)"hello", handle_hello},
 	{(uint8_t *)"hello", handle_hello}
@@ -53,6 +55,7 @@ void childloop(Client *client)
 	uint8_t *p, *f;
 	uint8_t cmd[256], folder[256], args[256];
 	uint16_t n;
+	Callback cb;
 
 	// initialize the buf, folder, args to '\0'
 	zero(buf, 256);						
@@ -113,6 +116,15 @@ void childloop(Client *client)
 		dprintf(client->s, "\ncmd:\t%s\n", cmd);
 		dprintf(client->s, "folder:\t%s\n", folder);
 		dprintf(client->s, "args:\t%s\n", args);
+
+		cb = getcmd(cmd);
+		if (!cb) {
+			dprintf(client->s, "\n400 command not found:%s\n", cmd);
+			return;
+		} else {
+			cb(client, folder, args);
+			return;
+		}
 	
 	return;
 }
@@ -198,14 +210,19 @@ int main(int argc, char *argv[])
 	char *sport;
 	uint16_t port;
 
+	Node *n;
 
-	Callback x;
-	x = getcmd((uint8_t*)"hello");
-	printf("%p\n", x);
+	n = create_node(&root, (uint8_t *)"/Users/");
+	printf("%p\n", n);
 
-	x = getcmd((uint8_t*)"helslo");
-	printf("%p\n", x);
-	return 0;
+
+	// Callback x;
+	// x = getcmd((uint8_t*)"hello");
+	// printf("%p\n", x);
+
+	// x = getcmd((uint8_t*)"helslo");
+	// printf("%p\n", x);
+	// return 0;
 
 	if (argc < 2)
 		sport = PORT;

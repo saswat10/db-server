@@ -72,7 +72,7 @@ typedef union u_tree Tree;
 
 uint8_t* indent(uint16_t);
 void print_tree(int, Tree*);
-void zero(uint8_t*, uint16_t);
+static void zero(uint8_t*, uint16_t);
 Leaf *find_leaf_linear(uint8_t *, uint8_t *);
 Node *find_node_linear(uint8_t *);
 uint8_t *lookup_linear(uint8_t *, uint8_t *); 
