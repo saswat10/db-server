@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <fcntl.h>
 
 #define hash(x,y) hash_naive(x,y)
 
@@ -20,4 +21,4 @@ typedef struct s_hash Hash;
 
 Hash hash(uint8_t*, uint16_t);
 int main(int, char**);
-
+uint16_t Example_genhashes(uint8_t*, uint8_t*);

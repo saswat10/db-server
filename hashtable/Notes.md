@@ -10,3 +10,12 @@ struct s_hash {
 
 }
 ```
+
+```sh
+cut -d" " -f1 out.txt | head
+```
+
+naive hash function generates around 97.55 % of duplicates.
+
+- [ ] Next step would be to implement better hash function 
+- [ ] Use it with our tree to store the pointer addresses of the leaf for faster lookups.
