@@ -45,6 +45,9 @@ struct s_cmdhandler {
 typedef struct s_cmdhandler CmdHandler;
 
 uint32_t handle_hello(Client *cli, uint8_t *folder, uint8_t *args);
+uint32_t handle_print(Client *cli, uint8_t *folder, uint8_t *args);
+uint32_t handle_get(Client *cli, uint8_t *folder, uint8_t *args);
+uint32_t handle_set(Client *cli, uint8_t *folder, uint8_t *args);
 void zero(uint8_t*, uint16_t);
 void childloop(Client *);
 void mainloop(int);

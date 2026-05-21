@@ -14,9 +14,25 @@ Tree root2 = {
 	}
 };
 
+Node *find_node2(uint8_t *path)
+{
+	Node *p, *ret;
+
+	for (ret = (Node *)0, p = (Node *)&root2; p; p=p->left) {
+		if (!strcmp((char *)p->path, (char *)path)) {
+			ret = p;
+			break;
+		}
+	}
+
+	return ret;
+}
+
 CmdHandler handlers[] = {
 	{(uint8_t *)"hello", handle_hello},
-	{(uint8_t *)"hello", handle_hello}
+	{(uint8_t *)"print", handle_print},
+	{(uint8_t *)"set", handle_set}
+	// {(uint8_t *)"get", handle_get}
 };
 
 Callback getcmd(uint8_t* cmd) {
@@ -44,6 +60,34 @@ uint32_t handle_hello(Client *cli, uint8_t *folder, uint8_t *args)
 
 	return 0;
 }
+
+uint32_t handle_print(Client *cli, uint8_t *folder, uint8_t *args)
+{
+	dprintf(cli->s, "Printing tree\n");
+	print_tree(cli->s, &root2);
+
+	return 0;
+}
+
+uint32_t handle_set(Client *cli, uint8_t *folder, uint8_t *args)
+{
+	dprintf(cli->s, "Setting Value...\n");
+	
+	// first check if node exists
+	Node *n = find_node2(folder);
+	if (n) {
+		dprintf(cli->s, "%p", n);
+		dprintf(cli->s, "Node found, creating leaf and storing value...\n");
+	} else {
+		dprintf(cli->s, "Node not found, creating node...\n");
+	}
+
+
+	// extract leaf and set value
+
+	return 0;
+}
+
 
 static void zero(uint8_t *buf, uint16_t size) 
 {
@@ -219,7 +263,7 @@ int main(int argc, char *argv[])
 	uint16_t port, size;
 	uint8_t *key, *value;
 
-	Node *n, *n1, *n2;
+	Node *n, *n1, *n2, *n3;
 	Leaf *l1, *l2;
 
 	n = create_node((Node *)&root2, (uint8_t *)"/Users/");
@@ -241,6 +285,8 @@ int main(int argc, char *argv[])
 	l2 = create_leaf(n2, key, value, size);
 	print_tree(1, &root2);
 
+	n3 = find_node2((uint8_t *)"/Users/Jon/john");
+	printf("%p\n", n3);
 
 	// Callback x;
 	// x = getcmd((uint8_t*)"hello");
